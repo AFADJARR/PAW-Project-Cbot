@@ -58,16 +58,20 @@ app.use("/", routes);
 app.use(notFound);
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-  console.log(`Server berjalan di http://localhost:${PORT}`);
-  if (!process.env.GEMINI_API_KEY) {
-    console.warn(
-      "PERINGATAN: GEMINI_API_KEY belum diisi di file .env, fitur AI belum aktif.",
-    );
-  }
-  if (!process.env.SESSION_SECRET) {
-    console.warn(
-      "PERINGATAN: SESSION_SECRET belum diisi di file .env (wajib diganti sebelum dipakai sungguhan).",
-    );
-  }
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server berjalan di http://localhost:${PORT}`);
+    if (!process.env.GEMINI_API_KEY) {
+      console.warn(
+        "PERINGATAN: GEMINI_API_KEY belum diisi di file .env, fitur AI belum aktif.",
+      );
+    }
+    if (!process.env.SESSION_SECRET) {
+      console.warn(
+        "PERINGATAN: SESSION_SECRET belum diisi di file .env (wajib diganti sebelum dipakai sungguhan).",
+      );
+    }
+  });
+}
+
+module.exports = app;

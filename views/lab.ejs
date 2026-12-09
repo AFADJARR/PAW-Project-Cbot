@@ -1,0 +1,38 @@
+<%- include('partials/head') %>
+
+<section class="bg-white rounded-2xl shadow-sm border border-amber-300 p-6 space-y-5">
+  <div>
+    <h1 class="text-xl font-semibold">Uji Keamanan (Week 12)</h1>
+    <p class="text-sm text-amber-700 mt-1">Halaman ini hanya untuk praktikum di komputer sendiri (SECURITY_LAB=1). Jangan diaktifkan di produksi.</p>
+  </div>
+
+  <form method="get" action="/uji/keamanan" class="space-y-2">
+    <label for="input" class="block text-sm font-medium">Input uji</label>
+    <textarea id="input" name="input" rows="2" maxlength="500" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><%= input %></textarea>
+    <button type="submit" class="rounded-lg bg-slate-900 text-white px-4 py-2 text-sm">Kirim</button>
+  </form>
+
+  <div class="grid gap-4 md:grid-cols-2">
+    <div class="rounded-xl border border-slate-200 p-4">
+      <h2 class="text-sm font-semibold">Sanitasi: sebelum</h2>
+      <pre id="sebelum" class="mt-2 text-xs bg-slate-50 rounded p-2 whitespace-pre-wrap break-all"><%= JSON.stringify(input) %></pre>
+    </div>
+    <div class="rounded-xl border border-slate-200 p-4">
+      <h2 class="text-sm font-semibold">Sanitasi: sesudah (<code>teks()</code>)</h2>
+      <pre id="sesudah" class="mt-2 text-xs bg-slate-50 rounded p-2 whitespace-pre-wrap break-all"><%= JSON.stringify(sesudah) %></pre>
+    </div>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-2">
+    <div class="rounded-xl border border-green-300 p-4">
+      <h2 class="text-sm font-semibold text-green-700">Auto-escape: &lt;%= input %&gt;</h2>
+      <div id="out-escape" class="mt-2 text-sm"><%= input %></div>
+    </div>
+    <div class="rounded-xl border border-red-300 p-4">
+      <h2 class="text-sm font-semibold text-red-700">Raw HTML: &lt;%- input %&gt; (berbahaya)</h2>
+      <div id="out-raw" class="mt-2 text-sm"><%- input %></div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

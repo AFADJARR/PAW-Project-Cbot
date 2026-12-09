@@ -25,4 +25,6 @@ router.post(
   pesananController.uploadBukti,
 );
 
+if (process.env.SECURITY_LAB === "1")
+  router.get("/uji/keamanan", require("../controllers/labController").halaman);
 module.exports = router;

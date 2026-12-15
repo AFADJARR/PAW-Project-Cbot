@@ -66,8 +66,48 @@ ${formatProduk(produk)}`;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// Simulasi error layanan AI untuk praktikum (Week 13). HANYA aktif di luar produksi.
+// Isi AI_SIMULATE_ERROR di .env dengan: quota | auth | unavailable. Kosongkan untuk mematikan.
+function simulasiError() {
+  if (process.env.NODE_ENV === "production") return null;
+  const jenis = String(process.env.AI_SIMULATE_ERROR || "")
+    .trim()
+    .toLowerCase();
+  if (jenis === "quota") {
+    return new ApiError({
+      message: "Simulasi: RESOURCE_EXHAUSTED, kuota API habis",
+      status: 429,
+    });
+  }
+  if (jenis === "auth") {
+    return new ApiError({
+      message: "Simulasi: API key not valid",
+      status: 403,
+    });
+  }
+  if (jenis === "unavailable") {
+    return new ApiError({
+      message: "Simulasi: layanan sedang tidak tersedia",
+      status: 503,
+    });
+  }
+  return null;
+}
+
+// Catat latency dan pemakaian token ke log server (tidak pernah dikirim ke pengguna).
+function catatPemakaian(response, ms) {
+  const u = response && response.usageMetadata;
+  const token = u
+    ? `input=${u.promptTokenCount ?? "-"} output=${u.candidatesTokenCount ?? "-"} thinking=${u.thoughtsTokenCount ?? "-"} total=${u.totalTokenCount ?? "-"}`
+    : "tidak tersedia";
+  console.info(`[ai] model=${gemini.model} latency=${ms}ms token: ${token}`);
+}
+
 // Satu kali panggilan ke Gemini, dengan batas waktu.
 async function panggilGemini(ai, systemInstruction, contents) {
+  const simulasi = simulasiError();
+  if (simulasi) throw simulasi;
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), gemini.timeoutMs);
   try {
@@ -163,6 +203,7 @@ async function generateReply(message, produk) {
   const contents = `<pesan>\n${aman}\n</pesan>`;
 
   let response;
+  const mulai = Date.now();
   for (let percobaan = 0; ; percobaan++) {
     try {
       response = await panggilGemini(ai, systemInstruction, contents);
@@ -175,6 +216,8 @@ async function generateReply(message, produk) {
       throw keAppError(err);
     }
   }
+
+  catatPemakaian(response, Date.now() - mulai);
 
   const teks = ((response && response.text) || "").trim();
   if (!teks) {

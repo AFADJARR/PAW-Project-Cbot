@@ -9,6 +9,7 @@ const {
   teks,
 } = require("../utils/validators");
 const bukti = require("../utils/bukti");
+const telegramService = require("../services/telegramService");
 
 // GET /pesan
 async function form(req, res, next) {
@@ -44,6 +45,9 @@ async function simpan(req, res, next) {
     }
 
     const kode = await pesananModel.create({ ...data, produk: pilihan });
+    // Notifikasi Telegram dikirim SETELAH pesanan tersimpan. Tidak di-await dan tidak melempar error,
+    // jadi pelanggan tetap mendapat kode pesanan walaupun Telegram gagal.
+    telegramService.notifPesananBaru(kode);
     req.flash(
       "success",
       "Pesanan berhasil dibuat. Simpan kode pesanan Anda untuk mengecek status.",
@@ -153,6 +157,7 @@ async function uploadBukti(req, res, next) {
       return tolak("Bukti tidak dapat dikirim untuk pesanan ini.");
     }
     await bukti.hapus(pesanan.buktiBayar); // ganti bukti lama bila ada
+    telegramService.notifBuktiBaru(pesanan.kode); // setelah tersimpan; kegagalan Telegram tidak berpengaruh
 
     req.flash(
       "success",

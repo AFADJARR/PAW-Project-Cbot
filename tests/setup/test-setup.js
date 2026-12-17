@@ -9,3 +9,6 @@ process.env.PAYMENT_INFO = "Transfer ke rekening uji 1234567890";
 process.env.RATE_LOGIN_MAX = "1000";
 process.env.RATE_PESAN_MAX = "1000";
 process.env.RATE_CHAT_MAX = "1000";
+// Kosongkan kredensial Telegram agar tes tidak pernah mengirim pesan sungguhan (dotenv tidak menimpa nilai ini)
+process.env.TELEGRAM_BOT_TOKEN = "";
+process.env.TELEGRAM_CHAT_ID = "";

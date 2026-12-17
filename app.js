@@ -65,6 +65,18 @@ if (require.main === module) {
       console.warn(
         "PERINGATAN: GEMINI_API_KEY belum diisi di file .env, fitur AI belum aktif.",
       );
+          const bot = require("./services/telegramBot");
+          const polling = bot.mulaiPolling();
+          if (polling)
+            polling.catch((err) =>
+              console.error("[telegram] polling berhenti:", err.message),
+            );
+          for (const sinyal of ["SIGINT", "SIGTERM"]) {
+            process.on(sinyal, () => {
+              bot.hentikanPolling();
+              process.exit(0);
+            });
+          }
     }
     if (!process.env.SESSION_SECRET) {
       console.warn(
